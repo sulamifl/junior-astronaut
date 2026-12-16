@@ -18,8 +18,8 @@ export default function GameUI() {
   const closeButton = useRef<HTMLButtonElement>(null);
   const previousStage = useRef(g.discovery);
   const taskRef = useRef<HTMLElement>(null);
-  const hideTask = ["dawn", "quiz", "complete", "storm-decision", "intro"].includes(g.phase) || !!g.modal;
-  const showKits = !g.modal && !drawer && !["intro", "night", "storm-decision", "dawn", "quiz", "complete", "sunset-wait", "plan-check"].includes(g.phase);
+  const hideTask = ["dawn", "quiz", "complete", "storm-decision", "intro"].includes(g.phase) || g.showIntro || !!g.modal;
+  const showKits = !g.showIntro && !g.modal && !drawer && !["intro", "night", "storm-decision", "dawn", "quiz", "complete", "sunset-wait", "plan-check"].includes(g.phase);
   function openKits() {
     setKitsOpen(true);
     requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('#building-kits button[aria-pressed]:not([disabled])')?.focus());

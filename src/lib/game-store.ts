@@ -130,6 +130,7 @@ export interface GameState {
   plantLightOn: boolean;
 
   // flow
+  showIntro: boolean;
   phase: Phase;
   timeOfDay: TimeOfDay;
   modal: Modal;
@@ -151,6 +152,7 @@ export interface GameState {
   // actions
   setPhase: (p: Phase) => void;
   setTimeOfDay: (t: TimeOfDay) => void;
+  startMission: () => void;
   openModal: (m: Exclude<Modal, null>) => void;
   closeModal: () => void;
   setAssistant: (t: string) => void;
@@ -259,6 +261,7 @@ const INITIAL = {
   plantGrowth: 0,
   plantWatered: false,
   plantLightOn: false,
+  showIntro: true,
   phase: "evening" as Phase,
   timeOfDay: "Evening" as TimeOfDay,
   modal: null as Modal,
@@ -340,15 +343,35 @@ export const useGame = create<GameState>((set, get) => ({
 
   setPhase: (p) => set({ phase: p }),
   setTimeOfDay: (t) => set({ timeOfDay: t }),
+  startMission: () => set({
+    showIntro: false,
+    phase: "evening",
+    assistantText: "Sun is setting soon! Choose a solar panel kit to start building power for our base.",
+  }),
   openModal: (m) => {
-    if (get().discovery !== "ready") return;
-    if (m === "greenhouse" && (get().phase !== "greenhouse" || !get().greenhouseBuilt)) {
-      set({ assistantText: get().phase === "research" ? "First finish the rover survey, water check and light test. Then choose a protected greenhouse." : "First keep the crew warm through the night. We will research growing food after sunrise." });
+    const s = get();
+    if (s.phase === "storm-decision" && s.stormEvent && !s.stormResolved) {
+      set({ modal: "storm" });
+      return;
+    }
+    if (s.discovery !== "ready") return;
+    if (m === "greenhouse" && (s.phase !== "greenhouse" || !s.greenhouseBuilt)) {
+      set({ assistantText: s.phase === "research" ? "First finish the rover survey, water check and light test. Then choose a protected greenhouse." : "First keep the crew warm through the night. We will research growing food after sunrise." });
       return;
     }
     set({ modal: m });
   },
-  closeModal: () => set({ modal: null }),
+  closeModal: () => {
+    const s = get();
+    if (s.phase === "storm-decision" && s.stormEvent && !s.stormResolved) {
+      set({
+        modal: "storm",
+        assistantText: "The solar storm alert stays open until you choose how to protect the crew.",
+      });
+      return;
+    }
+    set({ modal: null });
+  },
   setAssistant: (t) => set({ assistantText: t }),
   setBattery: (n) => set((s) => ({ battery: Math.max(0, Math.min(s.batteryMax, n)) })),
 

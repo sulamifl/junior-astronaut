@@ -5,16 +5,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Rocket, ArrowRight, Shield, Sun, Battery, Radio, Satellite, Sprout, Zap } from "lucide-react";
 
 export default function IntroScreen() {
-  const { phase, setPhase, setAssistant, stormEvent, donkiSource } = useGame();
-
-  const start = () => {
-    setAssistant("Sun is setting soon! Tap the glowing battery to begin. 👆");
-    setPhase("evening");
-  };
+  const { showIntro, startMission, stormEvent, donkiSource } = useGame();
 
   return (
     <AnimatePresence>
-      {phase === "intro" && (
+      {showIntro && (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -117,9 +112,9 @@ export default function IntroScreen() {
                 </div>
                 <p className="text-slate-200 text-sm leading-relaxed">
                   <b className="text-amber-200">Hi Commander!</b> I'm your base AI. The sun is
-                  setting on Mars. Solar panels stop working at night — you have{" "}
-                  <b className="text-amber-200">1 battery</b> and{" "}
-                  <b className="text-amber-200">4 crew</b> to keep warm. Save electricity for the night, protect the crew during a practice storm, then grow fresh food in the morning. Ready?
+                  setting on Mars. Solar panels stop working at night — build a solar panel, save
+                  its electricity in a battery, and keep <b className="text-amber-200">4 crew</b>{" "}
+                  warm. Protect them during a practice storm, then grow fresh food in the morning. Ready?
                 </p>
               </motion.div>
 
@@ -162,7 +157,7 @@ export default function IntroScreen() {
 
               {/* CTA */}
               <motion.button
-                onClick={start}
+                onClick={startMission}
                 whileHover={{ scale: 1.02 }}
                 whileTap={{ scale: 0.98 }}
                 className="w-full flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-900 font-black text-lg shadow-2xl shadow-amber-900/40 transition-all"

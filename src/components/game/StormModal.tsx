@@ -18,9 +18,11 @@ import { RADIATION_REFERENCE } from "@/lib/nasa-data";
  *    the shelter decision resolves with a dose based on real intensity.
  */
 export default function StormModal() {
-  const { modal, stormEvent, resolveStorm, closeModal, stormCountdown, tickStorm, buildShield, stormShieldStrength, phase } =
+  const { modal, stormEvent, resolveStorm, closeModal, stormCountdown, tickStorm, buildShield, stormShieldStrength, phase, stormResolved } =
     useGame();
-  const open = modal === "storm" && !!stormEvent;
+  const [closeNotice, setCloseNotice] = useState(false);
+  const pendingStorm = phase === "storm-decision" && !!stormEvent && !stormResolved;
+  const open = (modal === "storm" || pendingStorm) && !!stormEvent;
 
   // countdown ticker
   useEffect(() => {
@@ -68,7 +70,9 @@ export default function StormModal() {
               <h3 className="font-black text-sm sm:text-base tracking-wide">SOLAR STORM ALERT!</h3>
             </motion.div>
             <button
-              onClick={() => closeModal()}
+              onClick={() => { closeModal(); setCloseNotice(true); }}
+              aria-label="Keep storm alert open"
+              title="Storm alert stays open until the crew is safe"
               className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center text-white"
             >
               <X className="w-4 h-4" />
@@ -76,6 +80,11 @@ export default function StormModal() {
           </div>
 
           <div className="p-4 sm:p-5">
+            {closeNotice && (
+              <p role="status" className="mb-3 rounded-xl border border-amber-500/50 bg-amber-950/50 px-3 py-2 text-xs font-semibold text-amber-200">
+                The storm alert stays open until you choose how to protect the crew. Stack water tanks or pick an option below.
+              </p>
+            )}
             {/* Real NASA event data */}
             <StormData event={stormEvent} />
 

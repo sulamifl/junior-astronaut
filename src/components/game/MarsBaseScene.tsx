@@ -438,7 +438,7 @@ export default function MarsBaseScene() {
       const delta = Math.min((time - previousTime) / 1000, .05);
       previousTime = time;
       const s = useGame.getState();
-      const paused = document.hidden || motionPreference.matches || !!s.modal || document.documentElement.dataset.gameDrawer === "open" || s.previewDark || s.timeOfDay === "Night" || ["intro", "plan-check", "storm-decision", "dawn", "quiz", "complete"].includes(s.phase);
+      const paused = document.hidden || motionPreference.matches || s.showIntro || !!s.modal || document.documentElement.dataset.gameDrawer === "open" || s.previewDark || s.timeOfDay === "Night" || ["intro", "plan-check", "storm-decision", "dawn", "quiz", "complete"].includes(s.phase);
       const job = s.activeResearchJob;
       const research = s.researchProgress;
       const construction = s.construction;

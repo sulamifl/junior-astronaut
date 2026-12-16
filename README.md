@@ -36,5 +36,5 @@ node .next/standalone/server.js
 ## Тесты
 
 ```powershell
-bun test tests/research-gates.test.js tests/construction.test.js
+bun test tests/research-gates.test.js tests/construction.test.js tests/storm-resilience.test.js
 ```
