@@ -9,7 +9,7 @@ The source contains one fused mesh. Inspection of its X/Z and X/Y vertex project
 
 The map loads these files instead of the fused source. Habitat is permanent. Greenhouse visibility requires completed placement or an explicitly selected construction job in its final assembly stage (75% or later). No greenhouse icon, picker or mesh appears before construction. The new objects use the established ivory/steel material palette.
 
-Scene construction uses two astronauts: carry supplies → approach plot → assemble foundation/frame with tools → finish shell → return home. Both crews' positions are driven by store progress; tools and parcels belong to each astronaut. Reduced motion suppresses walking/hammer oscillation while the mission timer and staged assembly remain usable. This is procedural animation, not a newly generated skeletal rig.
+Scene construction uses two astronauts: carry supplies → approach plot → assemble foundation/frame with tools → finish shell → return home. Both crews' positions are driven by store progress; tools and parcels belong to each astronaut. Reduced motion suppresses walking/hammer oscillation while the mission timer and staged assembly remain usable. This is procedural animation on static meshes, not skeletal animation.
 
 All three buildable objects support both catalog plots. Placed geometry, pickers, projected labels and power cables follow the selected positions. The plot buttons expose accessible names for keyboard/touch input. Scene diagnostics expose `data-greenhouse-visible`, `data-construction`, `data-placements`, and crew positions.
 

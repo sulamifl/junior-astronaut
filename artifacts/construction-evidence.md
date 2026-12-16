@@ -22,6 +22,7 @@ Production preview: http://localhost:3011/.
 - `bun run build`: passes. Replaced platform-dependent `cp -r` packaging with `scripts/prepare-standalone.mjs` using Node filesystem copying; standalone assets load in Windows production preview.
 - Scoped ESLint: store, catalog, scene, GameUI, BuildingPanel, ResearchPanel and DiscoveryPanel pass.
 - `bun test tests/research-gates.test.js tests/construction.test.js`: 5 tests pass, 51 assertions. Checks research prerequisites, no instant build, invalid placement, duplicate dispatch, resource accounting, invalid ticks, cancel, modal pause, sunset guard and reset.
+- `bun test tests/research-gates.test.js tests/construction.test.js tests/storm-resilience.test.js` (re-run 2026-12-16): 7 tests pass, 63 assertions across the three files; the added tests cover intro visibility on load/restart, storm-close prevention and re-opening the unresolved storm modal.
 - Full production browser mission through actual controls: alternate solar plot, wiring/sunset, alternate battery plot, charging, morning rover plan, night, full water shielding/shelter, research survey/water/light, alternate greenhouse plot, water/light/crop, correct final answer. Final energy 1/6, water 95%, Mission complete.
 - Before greenhouse placement: `greenhouseVisible=false`, placements contain only solar and battery. After research it remains false until explicit construction. After construction: placements include greenhouse slot1; crew returned to original home positions.
 - Production browser console: 0 errors, 0 warnings. Separate habitat and greenhouse models loaded successfully; fused base model not requested by map.
@@ -43,12 +44,16 @@ Inspected approach, stationary assembly and return frames. Parcels/tools and fou
 
 For this prototype increment, timed captures, observable diagnostics and real-input mission coverage were used instead of introducing a deterministic visual-baseline system. Captures are manual regression evidence, not pixel-diff test results.
 
-## Independent review and remaining limits
+## Review findings and remaining limits
 
-Review found sunset-preview/build-motion conflict and alternate plot/road intersections; both corrected. Landscape picker overlap corrected and browser verified.
+Review found a sunset-preview/build-motion conflict and alternate plot/road intersections; both were corrected and verified in the browser. Landscape picker overlap was corrected and browser-verified.
 
-Full `tsc --noEmit` still reports three pre-existing dependency/type issues: socket.io-client, socket.io, PrismaClient. Existing Next configuration skips type errors; build success is not a clean project-wide typecheck.
+On 2026-12-16 two additional defects were fixed and re-verified in the browser and with `bun test`:
 
-Child-oriented instructions/layout were tested functionally, not through a user study with children. Routes and fixed plots do not implement free-placement collision physics. NASA research/API provenance is unchanged from `research-sources.md`.
+- The intro screen was unreachable because it depended on a phase value the game never entered. It is now controlled by an explicit `showIntro` state; it appears on first load and after `restart()`, pauses scene animation and hides mission UI until `BEGIN MISSION`.
+- Closing the unresolved solar-storm modal could leave the night sequence stuck. Closing is now ignored while a storm awaits a decision, the alert stays open with an explanation, and the unresolved storm modal is forced back open whenever the phase is `storm-decision`.
+- `bun test tests/research-gates.test.js tests/construction.test.js tests/storm-resilience.test.js`: 7 tests pass, 63 assertions. Scoped ESLint on the changed files passes. `bun run build` continues to pass. Browser checks covered initial intro, `BEGIN MISSION`, storm close button notice, resolving the storm through dawn, and the intro reappearing after "Play again"; the browser console showed no errors.
 
-Skills applied: threejs-game-director, threejs-gameplay-systems, threejs-game-ui-designer (ui-patterns), threejs-aaa-graphics-builder by scene worker, threejs-qa-release (release-checks and visual-test-harness).
+Full `tsc --noEmit` reports one pre-existing error in an unused file (`src/lib/db.ts`: no exported member `PrismaClient`). Existing Next configuration skips type errors; build success is not a clean project-wide typecheck.
+
+Child-oriented instructions/layout were tested functionally, not through a user study with children. Routes and fixed plots do not implement free-placement collision physics. NASA research/API provenance is recorded in `research-sources.md`.

@@ -17,7 +17,7 @@ The OSD-314 title is *Adaptive response of Arabidopsis seedlings in microgravity
 - Verified [OSDR metadata endpoint](https://osdr.nasa.gov/osdr/data/osd/meta/314) returned HTTP 200 without an API key.
 - Study metadata is found in `study["OSD-314"].studies`, selecting `identifier === "OSD-314"`.
 - The game route `/api/nasa/research` fetches this fixed endpoint with a four-second timeout and validates the study identifier and title.
-- `source: "live"` means the study title was retrieved from NASA during this request. The child-friendly summary remains an authored, reviewed explanation.
+- `source: "live"` means the study title was retrieved from NASA during this request. The child-friendly summary is a separate explanation written for the game.
 - `source: "cached"` means NASA was unavailable or returned an unexpected response. The bundled metadata review date is retained in `checkedAt`.
 - No live Mars measurements are obtained by this route.
 

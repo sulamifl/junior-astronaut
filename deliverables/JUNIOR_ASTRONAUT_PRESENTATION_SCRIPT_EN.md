@@ -20,7 +20,7 @@ Allow about 3½ minutes for speaking and 14 seconds for the gameplay clip.
 
 ## 4. Power Through the Night — 35 seconds
 
-“What happens when the Sun sets? The panels stop producing power, so the battery has to carry the base through the night. Charging Scout uses two units of energy. You can top up the battery before dark or wait until morning to charge Scout. During the storm scenario, you also decide when to shelter the crew.”
+“What happens when the Sun sets? The panels stop producing power, so the battery has to carry the base through the night. Charging Scout uses two units of energy. You can charge Scout now or wait until morning; if you charge it now, you can top up the battery at sunset. A practice solar storm may also hit during the night: you stack water shielding and decide whether to move the crew into shelter.”
 
 ## 5. Research Before Building — 35 seconds
 
