@@ -54,6 +54,64 @@ bun test tests/research-gates.test.js tests/construction.test.js tests/storm-res
 
 Ожидаемый результат: 7 тестов, 63 проверки, 0 ошибок.
 
+## Деплой на Render
+
+Проект размещается на Render как **Web Service** с runtime **Node**. База данных, `.env` и ключи NASA API не нужны: состояние игры хранится в браузере, а серверные маршруты `/api/nasa/*` сами обращаются к NASA и при недоступности используют резервные данные.
+
+### Вариант 1: автоматически через `render.yaml`
+
+1. Убедитесь, что изменения отправлены в GitHub (`sulamifl/junior-astronaut`, ветка `main`).
+2. В [Render Dashboard](https://dashboard.render.com/) нажмите **New → Blueprint**.
+3. Подключите репозиторий `sulamifl/junior-astronaut` и нажмите **Apply**.
+4. Render создаст сервис `junior-astronaut` по настройкам из файла `render.yaml`:
+   - Runtime: **Node**;
+   - Build Command: `npm ci --include=dev && npm run build`;
+   - Start Command: `HOSTNAME=0.0.0.0 npm start`;
+   - Node.js: `22.14.0`;
+   - Region: Frankfurt;
+   - Plan: Free.
+5. Дождитесь окончания сборки и откройте ссылку вида `https://junior-astronaut.onrender.com`, которую Render покажет вверху страницы сервиса.
+
+### Вариант 2: вручную (New → Web Service)
+
+1. В Render Dashboard нажмите **New → Web Service** и подключите репозиторий `sulamifl/junior-astronaut`.
+2. Укажите настройки:
+
+   | Поле | Значение |
+   | --- | --- |
+   | Runtime | Node |
+   | Branch | `main` |
+   | Region | Frankfurt (или ближайший к вам) |
+   | Build Command | `npm ci --include=dev && npm run build` |
+   | Start Command | `HOSTNAME=0.0.0.0 npm start` |
+   | Instance Type | Free |
+
+3. В разделе **Environment Variables** добавьте переменную `NODE_VERSION` со значением `22.14.0`. Других переменных не требуется; `PORT` Render задаёт автоматически, вручную его указывать не нужно.
+4. Нажмите **Create Web Service**.
+
+### Почему нужны именно эти команды
+
+- `npm ci --include=dev` устанавливает зависимости строго по `package-lock.json`, поэтому сборка воспроизводима и не подтягивает новые версии пакетов. Флаг `--include=dev` обязателен: Tailwind CSS, TypeScript и часть инструментов сборки находятся в `devDependencies`, а Render может выполнять сборку с `NODE_ENV=production`.
+- `npm run build` выполняет `next build`, а затем `scripts/prepare-standalone.mjs` копирует `.next/static` и `public` (включая 3D-модели) в `.next/standalone`.
+- `npm start` запускает `node .next/standalone/server.js`.
+- `HOSTNAME=0.0.0.0` обязателен: Render направляет трафик на сервис, слушающий `0.0.0.0:$PORT`. Без этого standalone-сервер может привязаться к внутреннему имени контейнера и проверка порта завершится ошибкой.
+- `NODE_VERSION=22.14.0`: Next.js 16 требует Node.js 20.9 или новее; в Render указана LTS-версия 22.14.0, локально production-сборка и сервер проверены на Node.js 24.13.0.
+- Каталог `.next/standalone` создаётся заново при каждой сборке на стороне Render, поэтому коммитить `.next` не нужно.
+
+### Проверка после деплоя
+
+1. Откройте корень сайта: должен появиться стартовый экран с кнопкой `BEGIN MISSION`, после нажатия — карта Марса и панель заданий.
+2. Проверьте API-маршруты (подставьте свой адрес):
+   - `https://junior-astronaut.onrender.com/api/nasa/research` — JSON с `source: "live"` или `"cached"`; `"cached"` означает, что NASA не ответило вовремя и включилась резервная копия, игра при этом работает.
+   - `https://junior-astronaut.onrender.com/api/nasa/donki` — JSON с массивом `events` и полем `source` (`"live-donki"` или `"fallback-documented"`).
+3. Откройте консоль браузера: ошибок быть не должно.
+
+### Особенности бесплатного тарифа
+
+- Бесплатный Web Service Render засыпает после примерно 15 минут без трафика. Первое открытие после сна занимает около минуты — это не ошибка приложения. Перед показом комиссии откройте ссылку заранее или используйте платный инстанс.
+- При каждом холодном старте сведения NASA запрашиваются заново; если внешний сервис недоступен, сработают резервные данные, и игра останется рабочей.
+- Секреты и переменные с ключами не требуются.
+
 ## Материалы
 
 - [Описание проекта для приёмной комиссии](deliverables/JUNIOR_ASTRONAUT_PROJECT.md)
